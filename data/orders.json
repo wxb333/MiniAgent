@@ -1,0 +1,14 @@
+[
+  {"order_id": "O001", "order_date": "2026-01-05", "region": "华东", "product_id": "P001", "product_name": "智能水杯", "quantity": 2, "unit_price_cents": 5990, "amount_cents": 11980, "status": "paid"},
+  {"order_id": "O002", "order_date": "2026-01-05", "region": "华东", "product_id": "P002", "product_name": "降噪耳机", "quantity": 1, "unit_price_cents": 19900, "amount_cents": 19900, "status": "paid"},
+  {"order_id": "O003", "order_date": "2026-01-06", "region": "华北", "product_id": "P001", "product_name": "智能水杯", "quantity": 1, "unit_price_cents": 5990, "amount_cents": 5990, "status": "paid"},
+  {"order_id": "O004", "order_date": "2026-01-07", "region": "华南", "product_id": "P003", "product_name": "桌面风扇", "quantity": 3, "unit_price_cents": 3990, "amount_cents": 11970, "status": "paid"},
+  {"order_id": "O005", "order_date": "2026-01-07", "region": "华东", "product_id": "P002", "product_name": "降噪耳机", "quantity": 2, "unit_price_cents": 19900, "amount_cents": 39800, "status": "paid"},
+  {"order_id": "O006", "order_date": "2026-01-08", "region": "华南", "product_id": "P001", "product_name": "智能水杯", "quantity": 1, "unit_price_cents": 5990, "amount_cents": 5990, "status": "paid"},
+  {"order_id": "O007", "order_date": "2026-01-08", "region": "华北", "product_id": "P002", "product_name": "降噪耳机", "quantity": 1, "unit_price_cents": 19900, "amount_cents": 19900, "status": "unpaid"},
+  {"order_id": "O008", "order_date": "2026-01-09", "region": "华东", "product_id": "P003", "product_name": "桌面风扇", "quantity": 2, "unit_price_cents": 3990, "amount_cents": 7980, "status": "paid"},
+  {"order_id": "O009", "order_date": "2026-01-10", "region": "华北", "product_id": "P002", "product_name": "降噪耳机", "quantity": 1, "unit_price_cents": 19900, "amount_cents": 19900, "status": "paid"},
+  {"order_id": "O010", "order_date": "2026-01-11", "region": "华南", "product_id": "P001", "product_name": "智能水杯", "quantity": 2, "unit_price_cents": 5990, "amount_cents": 11980, "status": "paid"},
+  {"order_id": "O011", "order_date": "2026-01-12", "region": "华东", "product_id": "P003", "product_name": "桌面风扇", "quantity": 1, "unit_price_cents": 3990, "amount_cents": 3990, "status": "paid"},
+  {"order_id": "O012", "order_date": "2026-01-12", "region": "华南", "product_id": "P002", "product_name": "降噪耳机", "quantity": 1, "unit_price_cents": 19900, "amount_cents": 19900, "status": "cancelled"}
+]

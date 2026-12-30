@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MiniAgent · 销售数据分析助手</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="MiniAgent 首页">
+      <span class="brand-mark">M</span>
+      <span class="brand-copy">
+        <strong>MiniAgent</strong>
+        <small>轻量智能体执行框架</small>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <div class="mode-switch" role="group" aria-label="模型模式">
+        <button type="button" class="mode-btn" id="modeOffline" data-mode="offline">离线脚本</button>
+        <button type="button" class="mode-btn" id="modeReal" data-mode="real">真实模型</button>
+      </div>
+      <span id="modeBadge" class="mode-badge">离线 · 脚本模型</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button id="newSessionBtn" type="button" class="new-session-btn">＋ 新会话</button>
+      <div class="side-heading">
+        <span>我的会话</span>
+        <span id="sessionCount" class="tiny-count">0</span>
+      </div>
+      <div id="sessionList" class="session-list" aria-label="会话列表"></div>
+      <div id="runHistoryWrap" class="run-history-wrap" hidden>
+        <div class="side-heading side-heading-small">
+          <span>历史任务</span>
+          <span class="side-hint">点击只读回放</span>
+        </div>
+        <div id="runHistory" class="run-history"></div>
+      </div>
+      <div class="sidebar-foot">
+        <div class="privacy-dot"></div>
+        <div>
+          <strong>本地优先</strong>
+          <p>合成数据 · 127.0.0.1 · 无外部追踪</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="intro">
+        <div class="intro-copy">
+          <p class="eyebrow">LOCAL AGENT WORKBENCH</p>
+          <h1>让每一步都有依据，<br>让每次写入都经你确认。</h1>
+          <p class="intro-lead">用自然语言分析本地销售数据。工具调用、重试、审批、导出与回放，都在同一条可观察的执行路径上。</p>
+          <div class="feature-row">
+            <span class="feature-pill">原生工具调用</span>
+            <span class="feature-pill">有界并发</span>
+            <span class="feature-pill">断点审批</span>
+            <span class="feature-pill">只读回放</span>
+          </div>
+        </div>
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-grid"></div>
+          <div class="art-node node-a"><span class="node-dot"></span><span>决策</span></div>
+          <div class="art-node node-b"><span class="node-dot"></span><span>工具</span></div>
+          <div class="art-node node-c"><span class="node-dot"></span><span>观察</span></div>
+          <div class="art-node node-d"><span class="node-dot"></span><span>人审</span></div>
+          <div class="art-line line-a"></div>
+          <div class="art-line line-b"></div>
+          <div class="art-line line-c"></div>
+        </div>
+      </section>
+
+      <section class="ask-card" aria-label="输入问题">
+        <form id="questionForm">
+          <label for="questionInput" class="sr-only">输入销售数据分析问题</label>
+          <div class="ask-row">
+            <textarea id="questionInput" rows="2" maxlength="2000" placeholder="例如：按地区统计已支付金额" autocomplete="off"></textarea>
+            <button id="submitBtn" class="primary-btn" type="submit">
+              <span id="submitLabel">开始分析</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </form>
+        <div class="examples-label">试试这些示例 <span>· 点击即运行</span></div>
+        <div id="exampleList" class="example-list"></div>
+        <div id="modeHint" class="mode-hint"></div>
+      </section>
+
+      <section id="workspace" class="workspace" hidden>
+        <div class="workspace-head">
+          <div class="workspace-title">
+            <div>
+              <p class="eyebrow">CURRENT RUN</p>
+              <h2 id="questionDisplay">本轮分析</h2>
+            </div>
+            <span id="statusChip" class="status-chip neutral">queued</span>
+          </div>
+          <div class="workspace-actions">
+            <span id="replayTag" class="replay-tag" hidden>只读回放 · 未调用模型或工具</span>
+            <button id="refreshBtn" class="ghost-btn" type="button">刷新状态</button>
+            <button id="replayBtn" class="ghost-btn" type="button">只读回放</button>
+            <button id="cancelBtn" class="danger-btn" type="button" hidden>取消任务</button>
+          </div>
+        </div>
+        <div class="run-meta">
+          <span>运行 <code id="runIdText">—</code></span>
+          <span>会话 <code id="sessionIdText">—</code></span>
+          <span id="runTimeText"></span>
+          <span id="streamState" class="stream-state">等待开始</span>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="workspace-main">
+            <div id="statusNotice" class="status-notice" hidden></div>
+
+            <section id="approvalHost" class="card approval-card" hidden>
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">HUMAN IN THE LOOP</p>
+                  <h3>写入前，先由你确认</h3>
+                </div>
+                <span class="approval-badge">待审批</span>
+              </div>
+              <div id="approvalBody"></div>
+            </section>
+
+            <section id="answerCard" class="card answer-card" hidden>
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">ASSISTANT RESULT</p>
+                  <h3>分析结论</h3>
+                </div>
+                <span id="answerModeBadge" class="soft-badge">离线脚本模型</span>
+              </div>
+              <div id="finalAnswer" class="final-answer"></div>
+            </section>
+
+            <section id="resultsHost" class="results-host" aria-live="polite"></section>
+
+            <section class="card timeline-card">
+              <div class="card-head">
+                <div>
+                  <p class="eyebrow">EXECUTION TRACE</p>
+                  <h3>执行时间线</h3>
+                </div>
+                <button id="timelineToggle" class="text-btn" type="button" aria-expanded="true">收起</button>
+              </div>
+              <div id="timeline" class="timeline"></div>
+            </section>
+          </div>
+
+          <aside class="workspace-side">
+            <section id="chartCard" class="card chart-card" hidden>
+              <div class="card-head compact">
+                <div>
+                  <p class="eyebrow">PLOTLY · SAME SOURCE</p>
+                  <h3>图表</h3>
+                </div>
+              </div>
+              <div id="chart" class="chart"></div>
+            </section>
+
+            <section class="card details-card">
+              <div class="card-head compact">
+                <div>
+                  <p class="eyebrow">RUN FACTS</p>
+                  <h3>运行详情</h3>
+                </div>
+              </div>
+              <dl id="runFacts" class="facts"></dl>
+              <div class="data-version-box">
+                <span>数据版本</span>
+                <code id="dataVersionText">—</code>
+              </div>
+              <p class="fine-print">金额以整数分计算并保留两位小数。此处为合成数据，不代表真实经营结果。</p>
+            </section>
+
+            <section class="card details-card">
+              <div class="card-head compact">
+                <div>
+                  <p class="eyebrow">PIPELINE</p>
+                  <h3>这条链路如何工作</h3>
+                </div>
+              </div>
+              <ol class="pipeline">
+                <li><span>01</span><div><strong>模型决策</strong><p>只发起原生工具调用，不执行 SQL。</p></div></li>
+                <li><span>02</span><div><strong>运行时调度</strong><p>校验参数、权限、并发与重试策略。</p></div></li>
+                <li><span>03</span><div><strong>工具计算</strong><p>固定模板查询 DuckDB，结果回到模型。</p></div></li>
+                <li><span>04</span><div><strong>人工审批</strong><p>写操作暂停并持久化，重启后仍可恢复。</p></div></li>
+              </ol>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="page-foot">
+        <span>MiniAgent Runtime 0.1.0</span>
+        <span>OpenAI Agents SDK 0.30.0 · MCP 2.4.1 · FastAPI · SQLite</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/vendor/plotly.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

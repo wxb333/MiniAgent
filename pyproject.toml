@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miniagent-runtime"
+version = "0.1.0"
+description = "Lightweight, inspectable agent execution runtime with durable approvals and sales analytics demo"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "MiniAgent project" }]
+dependencies = [
+  "openai-agents==0.30.0",
+  "mcp==2.4.1",
+  "fastapi==0.169.1",
+  "uvicorn==0.58.0",
+  "httpx==0.29.0",
+  "duckdb==2.0.1",
+  "plotly==7.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.2",
+  "pytest-asyncio==1.5.0",
+  "pytest-timeout==2.4.0",
+]
+
+[project.scripts]
+miniagent-sales = "miniagent_app.cli:main"
+
+[tool.setuptools]
+# Explicit list avoids setuptools walking the project-local runtimes, caches and
+# virtual environments (tens of thousands of files on Windows can be very slow).
+packages = ["miniagent_runtime", "miniagent_app"]
+
+[tool.setuptools.package-data]
+miniagent_app = ["static/*", "templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+timeout = 30
+addopts = "-q"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

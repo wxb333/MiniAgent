@@ -1,0 +1,44 @@
+# Credentials and local overrides
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
+# Python
+.venv*/
+venv/
+.python*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+pytest-of-*/
+.cache/
+.coverage*
+htmlcov/
+
+# Local data
+var/
+exports/
+*.sqlite*
+*.db
+*.duckdb*
+*.log
+.tmp/
+data/*
+!data/orders.json
+!data/refunds.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
